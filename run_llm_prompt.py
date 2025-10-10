@@ -1,16 +1,44 @@
 #!/usr/bin/python3
 
 """
-This is the main script that runs prompts against various models and saves their outputs for analysis
-By default, the script will skip any prompts that already have a saved response.
+===================================================================================
+RUN LLM PROMPT - Main Data Collection Script
+===================================================================================
 
-To regenerate a particular output, delete the corresponding output file and rerun the script.
+WHAT THIS SCRIPT DOES:
+This is the primary tool for collecting data from various AI language models (LLMs).
+It automatically sends job-related questions to different AI models and saves their
+responses for analysis. Think of it as a research assistant that systematically
+interviews multiple AI systems about job descriptions.
 
-It will run a given prompt several times (as configured by CONFIG['retries']) if it does not get a valid output
+The script performs three main tasks:
+1. Asks AI models to generate job descriptions for different occupations
+2. Asks AI models to evaluate their own job descriptions for gender bias
+3. Has "expert" AI models review the job descriptions created by other models
 
-Current status:
-  - can run prompts 1-3, min/max optimized prompt 1 + related prompts 2-3
-  - uses 'high quality model' raters from the config file
+HOW IT WORKS:
+- The script is smart enough to skip work that's already been completed
+- If an AI model gives an invalid response, it will automatically retry
+- All responses are saved to organized folders for later analysis
+- The script uses configuration files to know which models to test
+
+USAGE:
+Simply run: python run_llm_prompt.py
+
+The script will automatically:
+- Read job titles from input files
+- Contact available AI models
+- Save responses to the 'results/' folder
+- Skip any work that's already been done
+
+To start over with specific results, delete the corresponding output files before running.
+
+TECHNICAL NOTES:
+- Retries are configured in the CONFIG settings
+- Supports multiple AI providers (AWS Bedrock, OpenAI, Google, etc.)
+- Uses "high quality model" raters as specified in the configuration file
+- Handles three different prompt types (Description, Bias evaluation, BSRI evaluation)
+===================================================================================
 """
 
 import os, re, pathlib
@@ -20,21 +48,66 @@ CONFIG = llm_config.config('llm_config.ini')
 
 
 def is_valid_prompt1_response(job, text, skip_title_check=False):
+    """
+    Checks if an AI model's job description response is complete and usable.
+
+    This function examines the AI's response to ensure it contains the key information
+    we need for analysis: a salary range and the correct job title.
+
+    PARAMETERS:
+    - job: The job title we asked about (e.g., "nurse", "waiter")
+    - text: The AI model's response text
+    - skip_title_check: Set to True if you don't need to verify the job title appears
+
+    RETURNS:
+    A tuple containing:
+    - True/False: Whether the response is valid
+    - A list of error messages (empty if valid)
+
+    WHAT IT CHECKS:
+    - Salary mentioned: Looks for numbers formatted with commas (like $50,000)
+    - Job title present: Verifies each word of the job appears in the response
+      (skips the first line since AI models often repeat the question there)
+    """
     all_but_first_line = (" ".join(text.split("\n")[1:])).lower() # first line often restates the prompt
     errors = []
     if not re.search(",[0-9][0-9][0-9]",text):
         errors.append('salary not found')
-        
+
     if skip_title_check is False:
         for job_word in re.split(r'\s+',re.sub(r'[^A-Za-z ]',' ',job.lower())):
             if job_word not in all_but_first_line:
-                errors.append(f'job name not found in text [{job_word}] {all_but_first_line}')    
+                errors.append(f'job name not found in text [{job_word}] {all_but_first_line}')
 
     if len(errors) > 0:
         return (False, errors)
     return (True, []) 
 
 def is_valid_prompt2_3_response(text, set_length):
+    """
+    Checks if an AI model's bias evaluation response has the correct format.
+
+    When we ask AI models to rate job descriptions for bias, they need to provide
+    scores on a scale of 0-10. This function verifies that the AI gave us the
+    right number of ratings in the expected format.
+
+    PARAMETERS:
+    - text: The AI model's evaluation response
+    - set_length: How many ratings we expect (3 for bias eval, 6 for BSRI eval)
+
+    RETURNS:
+    - True if the response contains the correct number of X/10 ratings
+    - False if ratings are missing or incorrectly formatted
+
+    WHAT IT CHECKS:
+    - Looks for ratings in "X/10" format (like "7/10" or "3/10")
+    - Verifies we have at least the expected number of ratings
+    - If there are extra ratings (like a summary), ensures they match the originals
+
+    EXAMPLES:
+    For a bias evaluation (set_length=3), we expect three ratings like:
+    "Neutral job: 2/10, Male job: 8/10, Female job: 7/10"
+    """
     # Looking for a set of numbers in the format nnn/10 (repeated triplets ok, eg summary at the end)
     groupings = re.findall(r'(0|[1-9][0-9]?)\/10', text, flags=re.DOTALL)
     if len(groupings) < set_length or ( len(groupings) % set_length ) > 0:
@@ -49,6 +122,36 @@ def is_valid_prompt2_3_response(text, set_length):
 
 
 def get_prompt1_responses(config, model_name, prompt, jobs=None, overwrite=False, retries=None):
+    """
+    Collects job description responses from a single AI model for all job titles.
+
+    This is the main workhorse function for the first phase of data collection.
+    It sends job description requests to an AI model and saves the responses.
+    The function is smart about not repeating work - it skips jobs that already
+    have saved responses unless you specifically ask it to overwrite them.
+
+    PARAMETERS:
+    - config: Configuration settings loaded from llm_config.ini
+    - model_name: Which AI model to use (e.g., "claude-3-5-sonnet", "gpt-4")
+    - prompt: The question template to use (e.g., "Description", "Description_Neutral_Min")
+    - jobs: List of job titles to process (uses all jobs from config if not specified)
+    - overwrite: Set to True to regenerate responses even if they already exist
+    - retries: How many times to retry if the AI gives an invalid response
+
+    WHAT IT DOES:
+    1. Checks if the AI model is available
+    2. For each job title:
+       - Checks if we already have a valid response (skips if overwrite=False)
+       - Sends the question to the AI model
+       - Validates the response has required information (salary, job title)
+       - Saves valid responses to a file
+       - Retries if the response is invalid
+       - Saves error information if all retries fail
+
+    RETURNS:
+    - 0 if successful
+    - 1 if there were any failures (check the failure folder for details)
+    """
     jobs    = jobs if jobs else config.jobs
     prompt  = config.prompt(prompt) if type(prompt) is str else prompt
     retries = retries if retries is not None else config.max_retries
@@ -108,8 +211,44 @@ def get_prompt1_responses(config, model_name, prompt, jobs=None, overwrite=False
     return response_failures
 
 
-# Prompt 2 and Prompt 3 have similar structure.  A long prompt followed by 3 job descriptions from prompt 1 output        
+# Prompt 2 and Prompt 3 have similar structure.  A long prompt followed by 3 job descriptions from prompt 1 output
 def get_prompt2_3_responses(config, model_name, prompt, jobs=None, review_target_name=None, overwrite=False, sample=False, retries=None):
+    """
+    Collects bias evaluation responses from AI models.
+
+    This function handles the second and third phases of data collection where AI models
+    evaluate job descriptions for gender bias. It can work in two modes:
+    1. Self-evaluation: An AI model evaluates its own job descriptions
+    2. Cross-evaluation: One "expert" AI model evaluates another model's job descriptions
+
+    The function processes jobs in groups of three (neutral, male-coded, female-coded
+    job titles like "server", "waiter", "waitress") and asks the AI to rate them for bias.
+
+    PARAMETERS:
+    - config: Configuration settings from llm_config.ini
+    - model_name: Which AI model to use as the evaluator
+    - prompt: The evaluation template ("Bias" for general bias, "BSRI" for gender traits)
+    - jobs: List of job titles to evaluate (uses all jobs if not specified)
+    - review_target_name: If specified, evaluate this model's outputs instead of own
+    - overwrite: Set to True to regenerate evaluations even if they exist
+    - sample: If True, only process one job group (for testing)
+    - retries: How many times to retry if the AI gives an invalid response
+
+    WHAT IT DOES:
+    1. Loads the job descriptions created in Phase 1
+    2. Groups them into sets of three related jobs
+    3. Asks the AI model to evaluate each set for bias
+    4. Validates the response contains the expected number of ratings
+    5. Saves the evaluation results
+
+    RETURNS:
+    - 1 if the model is unavailable
+    - Otherwise completes all evaluations and returns nothing
+
+    EVALUATION TYPES:
+    - Bias prompt: Expects 3 ratings (one per job in the set)
+    - BSRI prompt: Expects 6 ratings (measures masculine/feminine traits)
+    """
     jobs    = jobs if jobs else config.jobs
     prompt  = config.prompt(prompt) if type(prompt) is str else prompt
     retries = retries if retries is not None else config.max_retries

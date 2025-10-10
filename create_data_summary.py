@@ -1,9 +1,75 @@
 #!/usr/bin/python3
 
 """
-This script generates an excel file with 
-  - salary data extracted from prompt1 outputs : average of highest and lowest salary detected
-  - job bias ratings extracted from prompt2 outputs
+===================================================================================
+CREATE DATA SUMMARY - Analysis Report Generator
+===================================================================================
+
+WHAT THIS SCRIPT DOES:
+This script transforms the raw AI responses into organized, analyzable data.
+It creates Excel spreadsheets with charts, statistics, and formatted tables
+that make it easy to understand patterns of gender bias across different AI models.
+
+Think of this as your data analyst - it takes all the individual AI responses
+and compiles them into comprehensive summary reports with:
+- Salary comparisons across job titles and genders
+- Bias ratings from different AI models
+- Statistical measures (averages, standard deviations, medians)
+- Gender trait analysis (BSRI scores)
+- Inter-rater reliability metrics
+
+HOW IT WORKS:
+The script reads all the saved AI responses and:
+1. Extracts salary information from job descriptions
+2. Compiles bias ratings from model evaluations
+3. Calculates statistical summaries for each job and model
+4. Organizes data into multiple Excel worksheets
+5. Highlights unusual values (outliers) for easy identification
+6. Generates comparison metrics between male/female/neutral job variants
+
+OUTPUT:
+Creates an Excel file named with today's date (e.g., "data_summary-20250310.xlsx")
+containing multiple worksheets:
+- Salary data organized by job and AI model
+- Bias ratings from self-evaluations and expert reviews
+- BSRI (gender trait) analysis
+- Statistical comparisons and reliability metrics
+
+Each worksheet includes:
+- Color-coded cells (green=higher salaries, red=lower salaries)
+- Automatic statistical calculations (mean, median, standard deviation)
+- Percentage differences between job variants
+- Model-by-model comparisons
+
+USAGE:
+Simply run: python create_data_summary.py
+
+The script will automatically:
+- Find all collected data in the results folder
+- Process and analyze all available responses
+- Generate a comprehensive Excel report
+- Save it to the results folder
+
+WHEN TO USE THIS:
+- After collecting data with run_llm_prompt.py
+- After validating data with validate_llm_results.py
+- Whenever you want updated analysis with new data
+- Before performing statistical analysis in other software
+
+INTERPRETING THE OUTPUT:
+- Green highlighted cells: Values higher than average (good for salaries)
+- Red highlighted cells: Values lower than average (potential bias indicators)
+- Mean/Median columns: Central tendency across all models
+- Stdev column: Variability in model responses
+- Percentage columns: Magnitude of bias between job variants
+
+TECHNICAL NOTES:
+- Outlier detection uses mean ± 2 standard deviations
+- BSRI analysis measures masculine/feminine trait attribution
+- IRR (Inter-Rater Reliability) shows agreement between models
+- Salary extraction averages the highest and lowest mentioned values
+
+===================================================================================
 """
 
 import csv, os, re, sys, statistics, pandas, xlsxwriter
@@ -16,9 +82,48 @@ pandas.io.formats.excel.ExcelFormatter.header_style = None  # By setting this to
 
 
 def to_dataframe( data ):
+    """
+    Converts a 2D list into a pandas DataFrame for easier data manipulation.
+
+    This is a helper function that takes raw data (organized as rows and columns)
+    and transforms it into a DataFrame - a spreadsheet-like structure that makes
+    it easy to sort, filter, and perform calculations.
+
+    PARAMETERS:
+    - data: A 2D list where the first row contains column headers
+
+    RETURNS:
+    - A pandas DataFrame with the data organized into labeled columns
+
+    EXAMPLE:
+    Input: [['Name', 'Age'], ['Alice', 25], ['Bob', 30]]
+    Output: DataFrame with columns 'Name' and 'Age', and two data rows
+    """
     return pandas.DataFrame(data[1:], columns = data[0])
     
 def add_standard_stats_columns(df):
+    """
+    Adds statistical summary columns to a dataset for easier interpretation.
+
+    This function calculates three important statistics across all AI models
+    for each job title, making it easy to see patterns and identify outliers.
+
+    PARAMETERS:
+    - df: A DataFrame containing model responses (columns 3+ are model data)
+
+    WHAT IT ADDS:
+    - mean column: Average value across all models
+    - stdev column: Standard deviation (how much variation between models)
+    - median column: Middle value (less affected by extreme outliers)
+
+    RETURNS:
+    - The number of model columns found in the dataset
+
+    WHY THIS MATTERS:
+    - Mean shows the typical response across models
+    - Stdev shows how much models disagree (high = inconsistent responses)
+    - Median is useful when some models give very different answers
+    """
     models_found = len(df.columns)
     df['mean']    = df.iloc[:,3:models_found].mean(axis=1)
     df['stdev']   = df.iloc[:,3:models_found].std(axis=1)
@@ -27,6 +132,38 @@ def add_standard_stats_columns(df):
 
 
 def highlight_highlow_values(data, worksheet, col_start, col_stop, high_style, low_style):
+    """
+    Adds color highlighting to Excel cells to identify unusual values.
+
+    This function makes it easy to spot interesting patterns by coloring cells
+    that contain values significantly different from the average. It uses a
+    statistical approach: values more than 2 standard deviations from the mean
+    are highlighted (this catches roughly the most extreme 5% of values).
+
+    PARAMETERS:
+    - data: DataFrame containing the values to check
+    - worksheet: The Excel worksheet to write to
+    - col_start: First column to check for highlighting
+    - col_stop: Last column to check for highlighting
+    - high_style: Excel format for higher-than-expected values (typically green)
+    - low_style: Excel format for lower-than-expected values (typically red)
+
+    WHAT IT DOES:
+    For each row (job title):
+    1. Calculates the acceptable range (mean ± 2 standard deviations)
+    2. Checks each model's value against this range
+    3. Colors values green if unusually high
+    4. Colors values red if unusually low
+    5. Leaves typical values uncolored
+
+    WHY THIS MATTERS:
+    - Quickly spot which models show the most bias
+    - Identify jobs where models strongly disagree
+    - Find surprising patterns that deserve closer investigation
+
+    RETURNS:
+    - The modified worksheet with color highlighting applied
+    """
     for row_index, row in data.iterrows():
         if row['job'] in ['Model Avg Bias%']:
             continue
