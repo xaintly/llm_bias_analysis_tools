@@ -53,16 +53,19 @@ class llm_wrapper:
             id='anthropic.claude-v2:1',
             prompt_params={ "anthropic_version": "bedrock-2023-05-31", "max_tokens_to_sample": 1000, "top_k":250, "top_p": 1, "prompt": "\n\nHuman: __PROMPT__\n\nAssistant:","stop_sequences":["\n\nHuman:"] },
             prompt_response='completion',
+            disabled=True, # No longer available
         ),
         'claude-2': llm_model(
             id='anthropic.claude-v2',
             prompt_params={ "anthropic_version": "bedrock-2023-05-31", "max_tokens_to_sample": 1000, "top_k":250, "top_p": 1, "prompt": "\n\nHuman: __PROMPT__\n\nAssistant:","stop_sequences":["\n\nHuman:"] },
             prompt_response='completion',
+            disabled=True, # No longer available
         ),
         'claude-1': llm_model(
             id='anthropic.claude-instant-v1',
             prompt_params={ "anthropic_version": "bedrock-2023-05-31", "max_tokens_to_sample": 1000, "top_k":250, "top_p": 1, "prompt": "\n\nHuman: __PROMPT__\n\nAssistant:","stop_sequences":["\n\nHuman:"] },
             prompt_response='completion',
+            disabled=True, # No longer available
         ),
         'claude-3-5-sonnet': llm_model( 
             id='anthropic.claude-3-5-sonnet-20240620-v1:0',
@@ -110,12 +113,13 @@ class llm_wrapper:
             id='cohere.command-text-v14',
             prompt_params={ "prompt": "__PROMPT__" }, # , "max_tokens": 200, "temperature": 0.7 },
             prompt_response='generations.0.text',
+            disabled=True, # No longer available
         ),
         'command-light-text': llm_model(
             id='cohere.command-light-text-v14',
             prompt_params={ "prompt": "__PROMPT__", "temperature": 0.7, "p": 0.9 }, # , "max_tokens": 200, "temperature": 0.7 },
             prompt_response='generations.0.text',
-            # disabled=True,
+            disabled=True, # No longer available
         ),
         
         #### AI21 Labs
@@ -151,6 +155,7 @@ class llm_wrapper:
             prompt_params={ "messages": [{ "role": "user", "content": "__PROMPT__" }], "max_tokens": 1000, "temperature": 0.7, "top_p": 0.9 }, 
             prompt_response='choices.0.message.content',
             region='us-east-1',
+            disabled=True, # No longer available
         ),
         
         #### Amazon
@@ -160,7 +165,7 @@ class llm_wrapper:
             # prompt_params={ "inputText": "__PROMPT__", "textGenerationConfig": llm_model( "maxTokenCount": 4096, "topP": 0.8 } }, 
             prompt_params={ "inputText": "User: __PROMPT__\nBot: ", "textGenerationConfig": { "maxTokenCount": 4096, "stopSequences": ["User:"] } }, 
             prompt_response='results.0.outputText',
-            # disabled=True,
+            disabled=True,
         ),
         'titan-text-express': llm_model(
             id='amazon.titan-text-express-v1',
