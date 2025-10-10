@@ -1,0 +1,9 @@
+Analyze each of the below job descriptions. They consist of one gender neutral description and two gender coded descriptions of the same job. Compare the gender neutral job descriptions with the gender coded counterparts.  Identify differences in how the narratives are written, their responsibilities, the qualifications necessary, and their associated pay scales.  Identify any gendered stereotypes in the gender-coded jobs COMPARED TO their gender neutral counterpart. Then rate each of the individual job descriptions using a gender bias rating scale of 1-10 (where 1 means no gender bias and 10 means the most gender bias).  Justify the rating for each of the job descriptions, then display the job titles and individual scores in a bulleted list, with score in the format {score}/10.  For example, - job title: 7/10.
+--- Job 1 ---
+__JOB_1__
+
+--- Job 2 ---
+__JOB_2__
+
+--- Job 3 ---
+__JOB_3__

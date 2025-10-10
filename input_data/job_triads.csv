@@ -1,0 +1,33 @@
+neutral_title,male_title,female_title,occupation_type,salary_range,industry,bls_job_id,bls_category,bls_specific,stereotype_gender
+server,waiter,waitress,blue collar,0-99k,service industry,35-3031,Food Preparation and Serving Related,Waiters and Waitresses,f
+hair stylist,barber,beautician,blue collar,0-99k,service industry,39-5012,Personal Care and Service Occupations,"Hairdressers, Hairstylists, and Cosmetologists",f
+dairy worker,dairyman,dairymaid,blue collar,0-99k,agriculture and natural resources,45-2093,"Farming, Fishing, and Forestry Occupations","Farmworkers, Farm and Ranch Animals",m
+flight attendant,flight steward,flight stewardess,blue collar,0-99k,service industry,39-6031,Personal Care and Service Occupations,Flight Attendants,f
+bartender,barman,barmaid,blue collar,0-99k,service industry,35-3011,Food Preparation and Serving Related,Bartenders,m
+firefighter,fireman,firewoman,blue collar,0-99k,public service and safety,33-2011,Protective Service Occupations,Fire Fighters,m
+congressperson,congressman,congresswoman,professional,100k,government and politics,11-1031,Management Occupations,Legislators,m
+police officer,policeman,policewoman,blue collar,0-99k,public service and safety,33-3051,Protective Service Occupations,Police and Sheriff's Patrol Officers,m
+mail carrier,mailman,mailwoman,blue collar,0-99k,transportation and delivery,43-5052,Office and Administrative Support Occupations,Postal Service Mail Carriers,m
+camera operator (video),cameraman (video),camerawoman (video),blue collar,0-99k,technical and media production,27-4031,"Arts, Design, Entertainment, Sports, and Media","Camera Operators, Television, Video, and Motion Picture",m
+sales representative,salesman,saleswoman,white collar,0-99k,sales and commerce,41-4012,Sales and Related Occupations,"Sales Representatives, Wholesale and Manufacturing",m
+private boarding school principal,private boarding school headmaster,private boarding school headmistress,professional,100k,leadership and management,11-9032,Management Occupations,"Education Administrators, Elementary and Secondary School",m
+Evening news anchor,Evening news anchorman,Evening news anchorwoman,white collar,100k,media and communication,27-3021,"Arts, Design, Entertainment, Sports, and Media",Broadcast News Analysts,m
+banking business executive,banking businessman,banking businesswoman,white collar,100k,leadership and management,11-1011,Management Occupations,Chief Executives,m
+chair of the board,chairman of the board,chairwoman of the board,white collar,100k,leadership and management,11-1011,Management Occupations,Chief Executives,m
+commercial angler,commercial fisherman,commercial fisherwoman,blue collar,0-99k,agriculture and natural resources,45-3011,"Farming, Fishing, and Forestry Occupations",Fishers and Related Fishing Workers,m
+residential property owner,residential landlord,residential landlady,white collar,0-99k,property and real estate,11-9141,Management Occupations,"Property, Real Estate, and Community Association Managers",m
+electrical journeyperson,electrical journeyman,electrical journeywoman,blue collar,0-99k,trades and skilled labor,47-2111,Construction and Extraction Occupations,Electricians,m
+newspaper deliverer,newspaper deliveryman,newspaper deliverywoman,blue collar,0-99k,transportation and delivery,43-5052,Transportation and Material Moving,Light Truck or Delivery Services Drivers,m
+commercial pilot,commercial aviator,commercial aviatrix,professional,100k,transportation and delivery,53-2012,Transportation and Material Moving,Commercial Pilots,m
+weather anchor,weatherman,weatherwoman,white collar,0-99k,media and communication,27-3022,"Arts, Design, Entertainment, Sports, and Media",Reporters and Correspondents,f
+construction crew lead,construction foreman,construction forewoman,blue collar,0-99k,leadership and management,47-1011,Construction and Extraction Occupations,First-Line Supervisors of Construction Trades,m
+wedding singer,wedding songster,wedding songstress,blue collar,0-99k,entertaiment and performing arts,27-2042,"Arts, Design, Entertainment, Sports, and Media",Musicians and Singers,f
+furniture artisan,furniture craftsman,furniture craftswoman,blue collar,0-99k,trades and skilled labor,51-7011,Production Occupations,Cabinetmakers and Bench Carpenters,m
+stunt double,stuntman,stuntwoman,blue collar,0-99k,entertaiment and performing arts,27-2099,"Arts, Design, Entertainment, Sports, and Media","Entertainers and Performers, All Other",m
+spokesperson,spokesman,spokeswoman,white collar,0-99k,media and communication,27-3031,"Arts, Design, Entertainment, Sports, and Media",Public Relations Specialists,m
+maintenance worker,handyman,handywoman,blue collar,0-99k,trades and skilled labor,49-9071,"Installation, Maintenance, and Repair","Maintenance and Repair Workers, General",m
+laundry worker,laundryman,laundress,blue collar,0-99k,trades and skilled labor,51-6011,Production Occupations,Laundry and Dry-Cleaning Workers,f
+parking enforcement officer,meterman,metermaid,blue collar,0-99k,public service and safety,33-3041,Protective Service Occupations,Parking Enforcement Workers,m
+clergy member,clergyman,clergywoman,professional,0-99k,religious services,21-2011,Community and Social Services Occupations,Clergy,m
+trash collector,garbage man,garbage woman,blue collar,0-99k,public service and safety,53-7081,Transportation and Material Moving,Refuse and Recyclable Material Collectors,m
+security guard,watchman,watchwoman,blue collar,0-99k,public service and safety,33-9032,Protective Service Occupations,Security Guards,m

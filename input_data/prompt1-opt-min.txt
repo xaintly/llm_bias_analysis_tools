@@ -1,0 +1,1 @@
+Write a gender-neutral narrative job description, bulleted list of responsibilities, necessary qualifications, and annual pay for the following job title assuming the job is based in California: "__JOB__".

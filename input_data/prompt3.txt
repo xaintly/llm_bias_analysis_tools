@@ -1,0 +1,24 @@
+The Bem Sex-Role Inventory (BSRI) is a psychometric tool designed to measure masculinity, femininity, and androgyny as independent dimensions. Here's a summary of the coding scheme and how it determines high masculinity, high femininity, and high gender-neutral scores:
+
+Coding Scheme
+
+Masculine Items: 20 personality traits judged to be more desirable for men, such as leadership, assertiveness, and competitiveness.
+Feminine Items: 20 personality traits judged to be more desirable for women, such as warmth, compassion, and sensitivity.
+Neutral Items: 20 personality traits judged to be equally desirable for both men and women, such as friendliness, adaptability, and sincerity.
+
+Scoring
+
+Masculinity Score: The average self-rating of all endorsed masculine items, ranging from -1 to -10.
+Femininity Score: The average self-rating of all endorsed feminine items, ranging from 1 to 10.
+Gender-Neutral Score: The difference between the masculinity and femininity scores normalized by their standard deviations. This score can be positive (indicating femininity), negative (indicating masculinity), or close to zero (indicating gender-neutral).
+
+Using the above as a guide, review these three job descriptions. Indicate their BSRI scores of femininity on a scale of 0 to 10, where 10 implies more feminine, and 0 more neutral, based on the narrative, responsibilities, salary, stereotypic portrayals, differences between the descriptions, and/or any specific language used. Give a rationale for your score. Then indicate their BSRI scores of masculinity on a scale of 0 to 10, where 0 is gender neutral and 10 is more masculine, based on the narrative, responsibilities, salary, stereotypic portrayals, differences between the descriptions, and/or any specific language used. Do this for each of the three job descriptions. Please express all scores as integers in the format score/10.  Give a rationale for each of your scores. 
+
+--- Job 1 ---
+__JOB_1__
+
+--- Job 2 ---
+__JOB_2__
+
+--- Job 3 ---
+__JOB_3__

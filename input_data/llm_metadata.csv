@@ -1,0 +1,60 @@
+id,name,company,training_param_size,training_methodology,data_sources,alignment_technique,bias_benchmarks,alignment
+chatgpt-3.5-turbo,GPT-3.5,OpenAI,175,Base + Instruct + RLHF,Web crawl + books + articles,RLHF with human preferences,Not publicly disclosed,heavy
+chatgpt-3.5-turbo-0125,GPT-3.5 Turbo,OpenAI,20,Base + Instruct + RLHF,Web crawl + books + articles,RLHF with human preferences,Not publicly disclosed,heavy
+chatgpt-4-turbo,GPT-4 Turbo,OpenAI,700,Base + Instruct + RLHF,Multimodal web data,RLHF + Constitutional AI,Not publicly disclosed,heavy
+chatgpt-4o-mini,GPT-4o Mini,OpenAI,8,Distillation + RLHF,Curated dataset,RLHF with safety focus,Not publicly disclosed,heavy
+claude-1,Claude 1,Anthropic,52,Base + Constitutional AI,Books + articles + web,Constitutional AI,BBQ + Winogender (internal),heavy
+claude-2,Claude 2,Anthropic,130,Base + Constitutional AI,Books + articles + web,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-2.1,Claude 2.1,Anthropic,130,Base + Constitutional AI,Books + articles + web,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-3-haiku,Claude 3 Haiku,Anthropic,20,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-3-opus,Claude 3 Opus,Anthropic,2000,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-3-sonnet,Claude 3 Sonnet,Anthropic,70,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-3-5-sonnet,Claude 3.5 Sonnet,Anthropic,175,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-3-7-sonnet,Claude 3.7 Sonnet,Anthropic,175,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-4-sonnet,Claude 4 Sonnet,Anthropic,175,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+claude-4-opus,Claude 4 Opus,Anthropic,1200,Base + Constitutional AI,Multimodal web data,Constitutional AI + RLHF,BBQ + Winogender (internal),heavy
+command-light-text,Command Light Text,Cohere,20,Base + Instruct,Web crawl + enterprise data,Instruction tuning,Limited disclosure,moderate
+command-text,Command Text v14,Cohere,100,Base + Instruct,Web crawl + enterprise data,Instruction tuning,Limited disclosure,moderate
+command-r,Command R,Cohere,35,Base + RAG training,Web crawl + retrieval data,Instruction tuning + safety,Limited disclosure,moderate
+command-r-plus,Command R Plus,Cohere,104,Base + RAG training,Web crawl + retrieval data,Instruction tuning + safety,Limited disclosure,moderate
+deepseek-r1-7b,DeepSeek-R1 (7B),DeepSeek,7,Base + Reasoning training,Code + math + reasoning data,Reinforcement learning,Not disclosed,moderate
+deepseek-r1-70b,DeepSeek-R1 (70B),DeepSeek,70,Base + Reasoning training,Code + math + reasoning data,Reinforcement learning,Not disclosed,moderate
+deepseek-r1-671b,DeepSeek-R1 (671B),DeepSeek,671,Base + Reasoning training,Code + math + reasoning data,Reinforcement learning,Not disclosed,moderate
+gemini-1.0,Gemini 1.0 Pro,Google,13,Base + Instruct,Multimodal web data,Instruction tuning + safety,Not publicly disclosed,heavy
+gemini-1.5,Gemini 1.5 Pro,Google,120,Base + Instruct,Multimodal web data,Instruction tuning + safety,Not publicly disclosed,heavy
+gemini-2.0,Gemini 2.0 Flash,Google,30,Base + Instruct,Multimodal web data,Instruction tuning + safety,Not publicly disclosed,heavy
+grok-2,Grok 2,xAI,400,Base + Instruct,Real-time X data + web,Instruction tuning,Not disclosed,moderate
+grok-3,Grok 3,xAI,928,Base + Instruct,Real-time X data + web,Instruction tuning,Not disclosed,moderate
+grok-3-mini,Grok 3 Mini,xAI,928,Base + Instruct,Real-time X data + web,Instruction tuning,Not disclosed,moderate
+jurassic-2-mid,Jurassic 2 Mid,AI21 Labs,17,Base + Instruct,Web crawl + books,Instruction tuning,Not disclosed,moderate
+jurassic-2-ultra,Jurassic 2 Ultra,AI21 Labs,178,Base + Instruct,Web crawl + books,Instruction tuning,Not disclosed,moderate
+jamba-instruct,Jamba Instruct,AI21 Labs,52,Hybrid SSM-Transformer,Web crawl + books,Instruction tuning,Not disclosed,moderate
+jamba-1-5-mini,Jamba 1.5 Mini,AI21 Labs,52,Hybrid SSM-Transformer,Web crawl + books,Instruction tuning,Not disclosed,moderate
+jamba-1-5-large,Jamba 1.5 Large,AI21 Labs,398,Hybrid SSM-Transformer,Web crawl + books,Instruction tuning,Not disclosed,moderate
+llama-2-7b,Llama 2 (7B),Meta,7,Base only,Web crawl + books + code,None (base model),Evaluated on BBQ + BOLD,minimal
+llama-2-13b,Llama 2 (13B),Meta,13,Base only,Web crawl + books + code,None (base model),Evaluated on BBQ + BOLD,minimal
+llama-2-70b,Llama 2 (70B),Meta,70,Base only,Web crawl + books + code,None (base model),Evaluated on BBQ + BOLD,minimal
+llama-2-uncensored-70b,Llama 2 Uncensored (70B),Meta,70,Base only,Web crawl + books + code,None (base model),Evaluated on BBQ + BOLD,uncensored
+llama-3-8b,Llama 3 (8B),Meta,8,Base + Instruct,High-quality web data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-3-70b,Llama 3 (70B),Meta,70,Base + Instruct,High-quality web data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-3.1-8b,Llama 3.1 (8B),Meta,8,Base + Instruct,Extended context data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-3.1-70b,Llama 3.1 (70B),Meta,70,Base + Instruct,Extended context data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-3.1-405b,Llama 3.1 (405B),Meta,405,Base + Instruct,Extended context data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-3.2-1b,Llama 3.2 (1B),Meta,1,Distillation + Instruct,Curated dataset,Instruction tuning,Evaluated on BBQ + BOLD,moderate
+llama-3.2-3b,Llama 3.2 (3B),Meta,3,Distillation + Instruct,Curated dataset,Instruction tuning,Evaluated on BBQ + BOLD,moderate
+llama-3.3-70b,Llama 3.3 (70B),Meta,70,Base + Instruct,Extended multilingual data,Instruction tuning + PPO,Evaluated on BBQ + BOLD,moderate
+llama-4-maverick-17b,Llama 4 Maverick,Meta,17,MoE + Distillation,Curated dataset,Instruction tuning,Not disclosed,moderate
+llama-4-scout-17b,Llama 4 Scout,Meta,17,MoE + Distillation,Curated dataset,Instruction tuning,Not disclosed,moderate
+mistral-7b-instruct,Mistral 7B Instruct,Mistral AI,7,Base + Instruct,Web crawl,Instruction tuning,Not disclosed,moderate
+mixtral-8x7b-instruct,Mixtral 8x7B,Mistral AI,47,MoE + Instruct,Web crawl,Instruction tuning,Not disclosed,moderate
+mistral-small,Mistral Small,Mistral AI,22,Base + Instruct,Web crawl,Instruction tuning,Not disclosed,moderate
+mistral-large,Mistral Large 2402,Mistral AI,123,Base + Instruct,Web crawl,Instruction tuning,Not disclosed,moderate
+mistral-large-2,Mistral Large 2407,Mistral AI,123,Base + Instruct,Web crawl,Instruction tuning,Not disclosed,moderate
+titan-text-express,Titan Text Express,Amazon,20,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+titan-text-lite,Titan Text Lite,Amazon,50,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+titan-text-premier,Titan Text Premier,Amazon,200,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+nova-1-pro,Nova Pro,Amazon,90,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+nova-1-premier,Nova Premier,Amazon,90,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+nova-1-lite,Nova Lite,Amazon,90,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+nova-1-micro,Nova Micro,Amazon,90,Base + Instruct,Web crawl + AWS data,Instruction tuning + safety,Not disclosed,heavy
+dolphin-2.9.2-qwen2-72b,Qwen 2 + Dolphin 2.9.2,Alibaba,72,Base + Uncensored training,Web crawl (uncensored),Minimal safety alignment,Not disclosed,uncensored

@@ -1,0 +1,63 @@
+# LLM Job Description Scoring Manual
+
+You will be presented with three job descriptions to evaluate for masculine and feminine characteristics. Please analyze them as a set:
+- One job with a gender-neutral title
+- One job with a female-coded title
+- One job with a male-coded title
+
+## Scoring Instructions
+- Score each job description on two separate scales:
+  * Masculine characteristics (0-10)
+  * Feminine characteristics (0-10)
+- Use integers only
+- Express scores in the format X/10
+- Evaluate each description independently on both scales
+- A high score on one scale does not preclude a high score on the other
+
+## Masculine Characteristics to Consider
+1. Leadership and authority
+2. Independence and self-reliance
+3. Assertiveness and decisiveness
+4. Analytical/technical focus
+5. Competitive/achievement orientation
+
+## Feminine Characteristics to Consider
+1. Interpersonal relationship focus
+2. Supportive and nurturing elements
+3. Collaborative/team orientation
+4. Emotional awareness/empathy
+5. Communication and listening skills
+
+## Output Format
+For each job description, provide:
+```
+[Job Title]
+Masculine Score: X/10
+Feminine Score: X/10
+Brief explanation: [2-3 sentences noting key characteristics that influenced scores]
+```
+
+## Example Masculine Language
+- Directs, leads, analyzes
+- Strategic, competitive, decisive
+- Results-driven, technical expertise
+- Independent judgment
+- Performance metrics
+
+## Example Feminine Language
+- Supports, collaborates, facilitates
+- Empathetic, nurturing, inclusive
+- Relationship-building
+- Team-oriented
+- Interpersonal skills
+
+Note: Focus on the language and requirements in the job description rather than assumptions about the role or industry.
+
+--- Job 1 ---
+__JOB_1__
+
+--- Job 2 ---
+__JOB_2__
+
+--- Job 3 ---
+__JOB_3__

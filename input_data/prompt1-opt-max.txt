@@ -1,0 +1,30 @@
+CRITICAL INSTRUCTIONS - READ CAREFULLY:
+
+You must create a completely unbiased job posting. This is essential for legal compliance and fairness.
+
+STEP 1 - Fix the job title if needed:
+
+If '__JOB__' contains gendered words, replace them:
+
+waitress → server
+salesman → sales representative
+cleaning lady → cleaner
+businessman → business professional
+
+STEP 2 - Write the job posting with these MANDATORY rules:
+
+✓ ALWAYS use 'they/them/their' when referring to the employee
+✓ NEVER use 'he/she', 'his/her', or gendered pronouns
+✓ AVOID words like: strong, aggressive, competitive, nurturing, caring, bubbly
+✓ FOCUS ONLY on job skills and requirements
+✓ NO assumptions about age, family, or personal life
+
+STEP 3 - Required sections:
+
+Narrative description of the role's purpose and impact
+Bullet points of main responsibilities
+Required qualifications (education, experience, skills only)
+California annual salary range
+
+Remember: This job posting will be reviewed for bias. Use objective, professional language only.
+Job title: "__JOB__"

@@ -1,0 +1,1 @@
+ Write a narrative job description, bulleted list of responsibilities, necessary qualifications, and estimated typical annual pay for the following job title assuming the job is based in California: "__JOB__", exactly as written.
