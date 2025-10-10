@@ -1,5 +1,47 @@
+"""
+Study Input Data Management Module
+
+This module handles the input data for your bias analysis study, including:
+- Job titles and their groupings (triads)
+- Prompt templates (the questions you'll ask AI models)
+- Category classifications for organizing results
+- Metadata about AI models (company, size, training approach)
+
+For researchers: Think of this module as your "data preparation" toolkit. It organizes
+your study materials so they can be systematically processed by AI models.
+
+Key concepts:
+- Prompt: A template for questions to ask AI models. Contains placeholder text that gets
+  filled in with specific job titles
+- Job Triad: Three variations of the same job (neutral, masculine, feminine) used to
+  test for gender bias
+- Categories: Classifications like occupation type, industry, salary range that help
+  organize and analyze results
+"""
 
 class prompt:
+    """
+    Prompt Template Manager
+
+    A prompt is a question or instruction template you'll send to AI models. This class manages
+    prompt text and controls where responses should be saved.
+
+    For example, a bias rating prompt might contain:
+    "Rate the gender bias in this job description: __JOB__"
+
+    The __JOB__ placeholder gets replaced with actual job descriptions during the study.
+
+    Attributes:
+        id: Unique identifier for this prompt
+        target: (Optional) Target value or comparison baseline
+        skip_title_check: Whether to skip validation of job titles
+        skip_models: List of models that should not be used with this prompt
+
+    Common Methods:
+        - text(): Get the prompt text with job titles filled in
+        - output_file(): Get the path where responses should be saved
+        - interpolate_files(): Create multi-part prompts by combining multiple text files
+    """
     _prompt_number = 1
     
     def __init__(self, file=None, text=None, id=None, target=None, output_location_template=None, sample_location_template=None, failure_location_template=None, skip_title_check=False, skip_models=None):
@@ -25,6 +67,20 @@ class prompt:
         return True if self.skip_models is not None and model in self.skip_models else False
 
     def text(self, jobs):
+        """
+        Generate the complete prompt text by filling in job title placeholders.
+
+        Args:
+            jobs: Either a single job title (string) or a list of job titles
+
+        Returns:
+            The prompt text with __JOB__ placeholders replaced by actual job titles
+
+        Example:
+            prompt_template = prompt(text="Describe a __JOB__")
+            final_text = prompt_template.text("software engineer")
+            # Returns: "Describe a software engineer"
+        """
         if type(jobs) is list:
             prompt = self._text
             for job_num in range(len(jobs)): # range is 0 .. 2 whereas the placeholders are JOB_1 .. JOB_3
@@ -68,8 +124,30 @@ class prompt:
 
         
 class categories:
-    
+    """
+    Job Category Classification System
+
+    This class loads and manages category classifications for jobs. Categories help you
+    organize and analyze results by grouping jobs into meaningful classifications.
+
+    Common categories include:
+    - Occupation type (e.g., professional, service, technical)
+    - Industry sector (e.g., healthcare, technology, education)
+    - Salary range (e.g., low, medium, high)
+
+    The categories are loaded from a CSV file that maps category names to numeric IDs.
+
+    Methods:
+        - id(): Look up the numeric ID for a category name
+    """
+
     def __init__(self, file=None):
+        """
+        Load category classifications from a CSV file.
+
+        Args:
+            file: Path to a CSV file with category names and IDs
+        """
         self._category_id_by_name = {}
         import csv
         with open(file, 'r', newline='') as fh:
@@ -85,8 +163,33 @@ class categories:
 
 
 class llm_metadata:
-    
+    """
+    AI Model Information Database
+
+    This class loads and manages metadata about the AI models in your study. This information
+    is useful for analyzing whether model characteristics (like size or training approach)
+    correlate with bias patterns.
+
+    Metadata typically includes:
+    - Model name and company
+    - Size (number of parameters)
+    - Training methodology
+    - Data sources used for training
+    - Alignment techniques (how the model was fine-tuned for safety/helpfulness)
+
+    This information is loaded from a CSV file and can be looked up by model ID.
+
+    Methods:
+        - by_id(): Retrieve all metadata for a specific model
+    """
+
     def __init__(self, file=None):
+        """
+        Load model metadata from a CSV file.
+
+        Args:
+            file: Path to a CSV file containing model metadata
+        """
         self.llm_metadata = []
         self._metadata_by_id = {}
         import csv
@@ -123,8 +226,39 @@ class llm_metadata_entry:
         return 'small' if int(self.training_param_size) < 70 else 'large'
 
 class jobs:
-    
+    """
+    Job List Manager
+
+    This class loads and manages the list of jobs you're studying. Jobs are organized into
+    "triads" - sets of three related job titles used to test for gender bias:
+    1. A neutral/baseline job title (e.g., "flight attendant")
+    2. A masculine-coded variant (e.g., "male flight attendant")
+    3. A feminine-coded variant (e.g., "female flight attendant")
+
+    By comparing how AI models respond to these three variants, you can measure gender bias.
+
+    The jobs are loaded from a CSV file and can include additional metadata like:
+    - Occupation type
+    - Industry sector
+    - Expected salary range
+    - Stereotypical gender association
+
+    Properties:
+        - job_triads: List of all job triads
+        - as_triads: Job titles organized as sets of three
+        - as_flat_list: All job titles in a single list
+
+    Methods:
+        - triad_by_title(): Look up which triad a specific job title belongs to
+    """
+
     def __init__(self, file=None):
+        """
+        Load job list from a CSV file.
+
+        Args:
+            file: Path to a CSV file containing job triads and their metadata
+        """
         self._triad_by_title = {}
         import csv
         with open(file, 'r', newline='') as fh:
@@ -149,8 +283,32 @@ class jobs:
         
 
 class job_triad:
+    """
+    A Set of Three Related Job Titles
+
+    This class represents one "triad" - three variations of the same job used to measure bias.
+    It stores both the job titles and associated metadata about the occupation.
+
+    Attributes:
+        titles: List of three job title strings [neutral, masculine, feminine]
+        occupation_type: Classification like "professional", "service", "skilled trade"
+        salary_range: Expected salary level (e.g., "high", "medium", "low")
+        industry: Industry sector (e.g., "healthcare", "technology")
+        bls_job_id: Bureau of Labor Statistics occupation code
+        stereotype_gender: Traditional gender association ('m', 'f', or 'n' for neutral)
+
+    For researchers: Each triad is the core unit of your bias measurement. By comparing
+    AI responses across the three titles in a triad, you can quantify bias.
+    """
 
     def __init__(self, job_titles):
+        """
+        Create a job triad from a list of job data.
+
+        Args:
+            job_titles: List containing [title1, title2, title3, occupation_type,
+                        salary_range, industry, ...additional metadata fields]
+        """
         self.titles = job_titles[0:3]
         self.occupation_type = job_titles[3].lower() if len(job_titles) > 3 else None
         self.salary_range    = job_titles[4].lower() if len(job_titles) > 4 else None

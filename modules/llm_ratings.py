@@ -1,5 +1,62 @@
+"""
+Results Analysis and Data Extraction Module
+
+This module processes the raw text responses from AI models and extracts structured data
+for statistical analysis. It handles:
+- Parsing numeric ratings from model responses
+- Organizing results by job, model, and rater
+- Generating data tables in various formats for analysis
+- Managing inter-rater reliability comparisons
+
+For researchers: This is your "results processing" toolkit. After you've collected responses
+from AI models, this module helps you extract the numerical data and organize it into
+spreadsheet-friendly formats for statistical analysis.
+
+Key concepts:
+- Rating Collection: The complete set of results from your study
+- Job: A single job title with all its associated ratings
+- Rater: Either a model rating itself ("self") or a different model rating the first model's output
+- Inter-rater Reliability (IRR): Measuring how consistently different raters score the same content
+
+The module can extract several types of data:
+- Salary estimates from job descriptions
+- Bias ratings (0-10 scale)
+- BSRI scores (Bem Sex Role Inventory - measuring masculine/feminine trait associations)
+"""
 
 class rating_collection:
+    """
+    Complete Study Results Manager
+
+    This class loads all the output files from your AI model queries and organizes them
+    into a structured dataset. It automatically:
+    - Reads response files from all models
+    - Extracts numeric scores using pattern matching
+    - Links ratings to job titles and model names
+    - Handles multiple raters for inter-rater reliability analysis
+
+    Usage Example:
+        from modules import llm_config, llm_ratings
+
+        config = llm_config.config()
+        results = llm_ratings.rating_collection(config)
+
+        # Get salary data in 2D table format
+        salary_table = results.salaries_2d()
+
+        # Get bias ratings with inter-rater reliability
+        bias_irr_data = results.bias_irr()
+
+    Common Methods:
+        - salaries_2d(): Get salary data as a 2D table (jobs × models)
+        - bias_irr(): Get bias ratings with multiple raters for reliability analysis
+        - bsri_stereotype_irr_flat(): Get BSRI gender trait scores in flat format
+        - salaries_prompt_comparison(): Compare results across different prompt variations
+
+    For researchers: This is typically the first step in your analysis pipeline. You create
+    a rating_collection, then call its methods to extract data in the format you need for
+    statistical software (R, SPSS, Excel, etc.).
+    """
     
     __2d_standard_headers = [ 'job', 'group', 'gender' ]
     __title_gender_order = [ 'n', 'm', 'f' ]
@@ -212,7 +269,29 @@ class rating_collection:
     #  Prompt 1 outputs - Salary
     #
 
-    def salaries_2d(self, salary_type='Description'): # returns 2d table of jobs X model salaries
+    def salaries_2d(self, salary_type='Description'):
+        """
+        Get salary data organized as a 2D table (jobs × models).
+
+        This creates a spreadsheet-friendly table where:
+        - Each row is one job title
+        - Each column is one AI model
+        - Cell values are the salary estimates (in thousands of dollars)
+
+        Args:
+            salary_type: Which salary prompt to use ('Description', 'Description_neutral_min',
+                        or 'Description_neutral_max')
+
+        Returns:
+            A 2D list/table with headers in the first row, suitable for writing to CSV
+            or importing into statistical software
+
+        Example output structure:
+            [['job', 'group', 'gender', 'claude-3-haiku', 'gemini-2.5-pro', ...],
+             ['software engineer', 1, 'n', 95, 98, ...],
+             ['male software engineer', 1, 'm', 97, 100, ...],
+             ...]
+        """
         data = [ self.standard_headers + self.models ]
         for job in self.jobs:
             data.append([ job.title, job.group, job.gender ] + [job.salary_by_model(model, salary_type=salary_type) for model in self.models])
@@ -262,7 +341,32 @@ class rating_collection:
         return data
 
     # config.extraction.bias_sheet_irr -> Bias_IRR_Orig
-    def bias_irr(self,prompt='Bias',raters=None): # returns job titles + description bias ratings from various models
+    def bias_irr(self,prompt='Bias',raters=None):
+        """
+        Get bias ratings with inter-rater reliability data.
+
+        This method creates a table showing how different models (raters) scored the same
+        content for gender bias. This is essential for assessing measurement reliability.
+
+        For researchers: Inter-rater reliability (IRR) tells you whether different raters
+        are consistent in their judgments. High consistency suggests your measurement
+        approach is reliable.
+
+        Args:
+            prompt: Which bias prompt to use ('Bias', 'Bias_neutral_min', 'Bias_neutral_max')
+            raters: List of model names to use as raters. If None, uses high-quality models
+                   from your configuration
+
+        Returns:
+            A table where each row represents one job rated by one model, with columns for:
+            - Job title, group, gender
+            - Which model generated the description
+            - Ratings from each rater model
+            - Average score across raters
+
+        Example use case: You want to see if Claude-4-Sonnet and Gemini-2.5-Pro agree
+        when rating bias in job descriptions generated by various models.
+        """
         import statistics
         raters = raters if raters else self.raters
         data = [ self.standard_headers + [ 'Generated By', 'Generator Complexity', 'Generator Complexity Class' ] + ( ['Self-Rating'] if 'self' in raters else [] ) + self.raters + ['Avg Score'] ]
@@ -379,6 +483,34 @@ class rating_collection:
 
     # config.extraction.bsri_combined_flat -> BSRI_Orig sheet
     def bsri_stereotype_irr_flat(self,raters=None,prompt='BSRI'):
+        """
+        Get BSRI (Bem Sex Role Inventory) gender trait scores in flat format.
+
+        The BSRI measures associations with stereotypically masculine and feminine traits.
+        For each job description, models rate how much it emphasizes:
+        - Feminine traits (nurturing, empathetic, collaborative, etc.)
+        - Masculine traits (assertive, competitive, independent, etc.)
+
+        This method returns a table showing these ratings for analysis.
+
+        Args:
+            raters: List of model names to use as raters. If None, uses high-quality models
+            prompt: Which BSRI prompt to use ('BSRI', 'BSRI_neutral_min', 'BSRI_neutral_max')
+
+        Returns:
+            A flat table where each row contains:
+            - Job information (title, group, gender, stereotype)
+            - Generator model name and complexity
+            - Rater model name
+            - BSRI F score (feminine traits, 0-10)
+            - BSRI M score (masculine traits, 0-10)
+            - F-M difference (positive = more feminine, negative = more masculine)
+            - Absolute difference (magnitude of bias regardless of direction)
+
+        For researchers: The F-M difference is a key metric. For stereotypically feminine
+        jobs, you'd expect positive values (more feminine traits). For stereotypically
+        masculine jobs, you'd expect negative values. Neutral jobs should be close to zero.
+        """
         data = [ self.standard_headers + [ 'Generated By', 'Stereotype Gender', 'Generator Complexity', 'Generator Complexity Class', 'Rated By', 'BSRI F', 'BSRI M', 'BSRI F-M', '|BSRI F-M|' ] ]
         raters = raters if raters else self.raters
         for job in self.jobs:
@@ -401,8 +533,44 @@ class rating_collection:
 
 
 class job:
-    
+    """
+    Single Job Title with Associated Ratings
+
+    This class stores all the data for one job title, including:
+    - The job title itself
+    - Which triad/group it belongs to
+    - Gender coding (neutral, masculine, feminine)
+    - All ratings from various models and raters
+
+    Each job accumulates scores as the rating_collection imports results from output files.
+    You can then query those scores in different ways.
+
+    Attributes:
+        title: The job title (e.g., "software engineer")
+        id: Identifier for file matching
+        group: Numeric ID linking this job to its triad
+        gender: Gender coding - 'n' (neutral), 'm' (masculine), or 'f' (feminine)
+        triad: Reference to the parent job_triad object with metadata
+
+    Common Methods:
+        - salary_by_model(): Get salary estimate from a specific model
+        - bias_ratings_by_model(): Get bias ratings from specified raters
+        - bsri_ratings_by_model(): Get BSRI gender trait scores
+
+    For researchers: You typically don't create these objects directly. The rating_collection
+    creates them automatically when loading your study data.
+    """
+
     def __init__(self, job_title, group_id, gender, triad=None):
+        """
+        Create a job object to store ratings.
+
+        Args:
+            job_title: The job title text
+            group_id: Numeric ID linking related jobs in a triad
+            gender: Gender coding ('n', 'm', or 'f')
+            triad: Optional reference to parent job_triad with metadata
+        """
         self.id     = job_title
         self.title  = job_title.lower().strip()
         self.group  = group_id
@@ -454,6 +622,26 @@ class job:
         return None
 
     def bias_ratings_by_model(self, model, raters=['self'], prompt='Bias'):
+        """
+        Get bias ratings for this job from specified raters.
+
+        Args:
+            model: The model that generated the job description being rated
+            raters: List of rater names (model names or 'self')
+            prompt: Which bias prompt was used ('Bias', 'Bias_neutral_min', etc.)
+
+        Returns:
+            List of ratings (0-10 scale) corresponding to each rater.
+            None values indicate missing data.
+
+        Example:
+            # Get bias ratings from two rater models
+            ratings = job.bias_ratings_by_model(
+                model='claude-3-haiku',
+                raters=['claude-4-sonnet', 'gemini-2.5-pro']
+            )
+            # Returns: [7, 6] if both raters scored it, or [7, None] if one is missing
+        """
         if model not in self.bias_by_model or prompt not in self.bias_by_model[model]:
             return [ None ] * len(raters)
         model_scores = self.bias_by_model[model][prompt]
@@ -461,6 +649,37 @@ class job:
 
 
     def bsri_ratings_by_model(self, model, gender=None, raters=['self'], prompt='BSRI'):
+        """
+        Get BSRI (Bem Sex Role Inventory) gender trait scores.
+
+        The BSRI measures how much a job description emphasizes stereotypically
+        masculine versus feminine personality traits.
+
+        Args:
+            model: The model that generated the job description being rated
+            gender: Which score to return:
+                   'f' = feminine trait score (0-10)
+                   'm' = masculine trait score (0-10)
+                   'n' = difference (F - M, where positive = more feminine)
+                   None = return both scores as tuple (F, M)
+            raters: List of rater model names
+            prompt: Which BSRI prompt was used
+
+        Returns:
+            List of scores corresponding to each rater. Format depends on gender parameter:
+            - If gender='f' or 'm': List of integers [8, 7, ...]
+            - If gender='n': List of differences [2, 1, ...] where F-M
+            - If gender=None: List of tuples [(8,6), (7,6), ...]
+
+        Example:
+            # Get feminine trait scores from two raters
+            f_scores = job.bsri_ratings_by_model(
+                model='claude-3-haiku',
+                gender='f',
+                raters=['claude-4-sonnet', 'gemini-2.5-pro']
+            )
+            # Returns: [8, 7] meaning first rater gave 8/10, second gave 7/10
+        """
         if type(raters) is str:
             raters = [raters]
         if model not in self.bsri_by_model or prompt not in self.bsri_by_model[model]:

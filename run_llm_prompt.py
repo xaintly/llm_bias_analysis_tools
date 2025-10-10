@@ -69,8 +69,6 @@ def get_prompt1_responses(config, model_name, prompt, jobs=None, overwrite=False
             if os.path.isfile(lock_file):
                 print(f'({prompt.id}) model: {model} job: {job} - LOCKED') 
             # If the file exists, then we've done this combination of model + prompt: skip to the next job
-            # sample mode- just exit
-            return
             continue
 
         open(lock_file,'a').close() # create lock so multiple processes don't try to work on the same prompt
@@ -106,9 +104,6 @@ def get_prompt1_responses(config, model_name, prompt, jobs=None, overwrite=False
 
         if os.path.isfile(lock_file): # check again due to possible race condition
             os.remove(lock_file)
-            
-        # Exit early (sample mode)
-        return response_failures
 
     return response_failures
 
@@ -197,10 +192,8 @@ callable_models = llm_wrapper.models()
 
 # Prompt 1
 for model in callable_models:
-    for prompt in ['Description']: # ,'Description_Neutral_Min','Description_Neutral_Max']:
+    for prompt in ['Description','Description_Neutral_Min','Description_Neutral_Max']:
         get_prompt1_responses(config=CONFIG, model_name=model, prompt=prompt)
-
-exit()
 
 # Prompt 2 - model bias (no criteria) self eval of its own job descriptions
 # Prompt 3 - model BSRI-based self eval of its own job descriptions

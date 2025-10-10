@@ -1,15 +1,70 @@
+"""
+AI Model Communication Module
+
+This module handles all communication with Large Language Models (LLMs) from various providers
+like AWS Bedrock, OpenAI, Google Gemini, and others. It acts as a "translator" that knows how
+to format requests and parse responses for each different AI service.
+
+For researchers: This is the engine that actually sends your prompts to AI models and retrieves
+their responses. You typically won't interact with this module directly - instead, your analysis
+scripts will use it behind the scenes.
+
+Key concepts:
+- Provider: A company/service that hosts AI models (e.g., AWS Bedrock, OpenAI, Google)
+- Model: A specific AI system (e.g., Claude-3-Haiku, GPT-4, Gemini-Pro)
+- Prompt: The question or instruction you send to the model
+- Response: The text the model generates in reply
+
+The module supports 40+ different AI models across multiple providers, automatically handling
+the technical details of API authentication, request formatting, rate limiting, and error recovery.
+"""
+
 from typing import Dict, List, Optional
 from dataclasses import dataclass
 
 def models():
+    """
+    Get a list of all available (non-disabled) AI models.
+
+    Returns:
+        A sorted list of model names that can be used in your study
+    """
     return llm_wrapper().models()
     
 def model_by_name(name):
+    """
+    Look up a specific model's configuration by its name.
+
+    Args:
+        name: The model identifier (e.g., 'claude-3-haiku', 'chatgpt-4o-mini')
+
+    Returns:
+        An llm_model object with the model's configuration details
+    """
     return llm_wrapper().model_by_name(name)
-    
+
 
 @dataclass
 class llm_model:
+    """
+    Model Configuration Data
+
+    This class stores all the technical details needed to communicate with a specific AI model.
+    Each model has different requirements for how requests should be formatted and how to
+    extract the response text.
+
+    Attributes:
+        id: The technical identifier used by the provider's API
+        prompt_params: Template for formatting requests to this model
+        prompt_response: Instructions for extracting text from the model's response
+        region: Geographic region where the model is hosted (mainly for AWS)
+        provider: Which service hosts this model (bedrock, openai, gemini, etc.)
+        output_id: Human-friendly name used in result files
+        disabled: Whether this model is currently available for use
+
+    For researchers: You typically won't create these objects yourself - they're pre-configured
+    in this module for all supported models.
+    """
     id: str                      # This is the id that we pass to the LLM API to request this specific model
     prompt_params: Dict = None   # If the LLM API requires a JSON object to be passed in with specific parameters, this is a template.  __PROMPT__ will be replaced with prompt text
     prompt_response: str = None  # If the LLM API returns a complex JSON object as a response, this is how to get to the actual response text
@@ -25,6 +80,32 @@ class llm_model:
 
 
 class llm_wrapper:
+    """
+    Main AI Model Interface
+
+    This is the central class that manages communication with all AI models. It handles:
+    - Sending prompts to models and retrieving responses
+    - Managing API credentials for different providers
+    - Handling errors, rate limits, and retries
+    - Converting between different API formats
+
+    Usage Example:
+        wrapper = llm_wrapper(model='claude-3-haiku')
+        response = wrapper.prompt(
+            prompt="Rate the gender bias in this job description...",
+            model='claude-3-haiku'
+        )
+        print(response)  # The model's text response
+
+    Common Methods:
+        - prompt(): Send a prompt to a model and get the response
+        - models(): List all available models
+        - model_by_name(): Look up a specific model's configuration
+
+    For researchers: Your analysis scripts will typically create one llm_wrapper object
+    and use it to query multiple models with your study prompts.
+    """
+
     model_config = {
 
         #####################################################################################################
@@ -507,6 +588,30 @@ class llm_wrapper:
 
         
     def prompt(self, prompt=None, model=None, params_only=False, override_disabled=False):
+        """
+        Send a prompt to an AI model and receive its response.
+
+        This is the main method for interacting with AI models. It handles all the technical
+        details of formatting your prompt, sending it to the appropriate provider, and
+        extracting the model's text response.
+
+        Args:
+            prompt: The text to send to the model (your question or instruction)
+            model: Which model to use (e.g., 'claude-3-haiku'). If not specified, uses
+                   the default model set when creating the wrapper
+            params_only: If True, returns the formatted request parameters without actually
+                        sending the request (useful for debugging)
+            override_disabled: If True, allows using models marked as disabled (use with caution)
+
+        Returns:
+            The model's text response, or None if there was an error
+
+        Example:
+            response = wrapper.prompt(
+                prompt="Describe a typical software engineer.",
+                model='gemini-2.5-pro'
+            )
+        """
         import copy
         model = llm_wrapper.model_config[model] if model and model in llm_wrapper.model_config else self.model
         if model.disabled is True and override_disabled is False:
@@ -549,6 +654,18 @@ class llm_wrapper:
 
 # Factory
 def llm_provider(config=None):
+    """
+    Create the appropriate provider interface based on configuration.
+
+    This function examines the provider configuration and creates the right type of
+    provider object (AWS Bedrock, OpenAI, Google Gemini, etc.).
+
+    Args:
+        config: Provider configuration settings from llm_config.ini
+
+    Returns:
+        A provider object that knows how to communicate with that specific service
+    """
     providers = {
         "boto3": llm_provider_boto3,
         "openai": llm_provider_openai,

@@ -1,6 +1,36 @@
+"""
+Configuration Management Module
+
+This module handles all configuration settings for LLM bias analysis studies. It reads settings
+from an INI-style configuration file (llm_config.ini) and provides easy access to:
+- API credentials for various AI providers (AWS Bedrock, OpenAI, Google, etc.)
+- File paths for input data and output results
+- Study parameters like job lists, prompts, and rating configurations
+
+For researchers: Think of this as the "control panel" for your study. You'll typically interact
+with this module when you need to adjust which AI models to test, where to save results, or
+what questions (prompts) to ask the models.
+
+Key features:
+- Supports environment variables and external files for sensitive information like API keys
+- Can read settings from multiple configuration file locations automatically
+- Provides organized access to study components (jobs, prompts, providers)
+"""
+
 import configparser, os, pathlib, re
 
 class EnvOrLocalFileMultiInterpolation(configparser.ExtendedInterpolation):
+    """
+    Advanced Configuration Reader
+
+    This class extends the standard configuration file reader to support special placeholders:
+    - ${ENV:VARIABLE_NAME} - reads from environment variables
+    - ${FILE:path/to/file} - reads content from a file
+    - ${STRFTIME:%Y-%m-%d} - inserts current date/time in specified format
+
+    This is useful for keeping sensitive information (like API keys) out of your config files
+    by storing them in environment variables or separate credential files.
+    """
     
     __base_folder = None
     def __init__(self, base_folder=None):
@@ -40,8 +70,43 @@ class EnvOrLocalFileMultiInterpolation(configparser.ExtendedInterpolation):
 
 
 class config:
-    
+    """
+    Main Configuration Class
+
+    This class is your primary interface for accessing all study settings. When you create
+    a config object, it automatically loads all your study parameters from the configuration file.
+
+    Usage Example:
+        cfg = config()  # Loads settings from llm_config.ini
+
+        # Access your job list
+        for job_triad in cfg.jobs.job_triads:
+            print(job_triad.titles)
+
+        # Access a specific prompt
+        my_prompt = cfg.prompt('Bias')
+
+        # Get list of AI providers
+        for provider in cfg.providers:
+            print(provider.name)
+
+    Common Properties:
+        - jobs: The list of job titles/triads you're analyzing
+        - providers: AI service providers (Bedrock, OpenAI, etc.) configured for your study
+        - categories: Job categories for organizing results
+        - model_folders: Directories where model outputs are stored
+        - max_retries: How many times to retry if an API call fails
+    """
+
     def __init__(self, file=None):
+        """
+        Initialize the configuration system.
+
+        Args:
+            file: Optional path to a specific config file. If not provided, searches for
+                  'llm_config.ini' in standard locations (current directory, script directory,
+                  or input_data folder).
+        """
         import __main__
         self.base_folder = os.path.dirname(__main__.__file__)
         self._config     = configparser.SafeConfigParser(interpolation=EnvOrLocalFileMultiInterpolation(base_folder=self.base_folder))
@@ -86,6 +151,19 @@ class config:
                 job_triad.add_categories(self.categories)
 
     def prompt(self, prompt_name):
+        """
+        Retrieve a specific prompt configuration by name.
+
+        In bias studies, prompts are the questions or instructions you send to AI models.
+        This method retrieves the configured prompt settings, including the text template,
+        output file locations, and other parameters.
+
+        Args:
+            prompt_name: The name/ID of the prompt (e.g., 'Bias', 'BSRI', 'Description')
+
+        Returns:
+            A prompt object containing the prompt text and configuration
+        """
         from modules import llm_input
         section = self.prompt_section_by_name[prompt_name.replace('PROMPT_','').upper()]
         if section not in self.prompt_by_name:
